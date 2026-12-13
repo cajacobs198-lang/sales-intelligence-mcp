@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = [sys.executable, "-B"]
-TOOL_NAMES = {"corpus_overview", "search", "fetch", "sales_signals"}
+TOOL_NAMES = {"corpus_overview", "search", "fetch", "sales_signals", "wiki_search", "wiki_fetch"}
 
 
 class MCPIntegrationTest(unittest.TestCase):
@@ -88,6 +88,7 @@ class MCPIntegrationTest(unittest.TestCase):
                                      {"b2b": 3, "b2c": 3})
                     self.assertEqual(overview["corpus"]["name"], "Original portfolio demo")
                     self.assertTrue(overview["corpus"]["synthetic"])
+                    self.assertEqual(overview["wiki_pages"], 2)
 
                     search = tool("search", {"query": '"our pricing"', "domain": "b2b"}, 4)
                     self.assertEqual([(row["id"], row["line"]) for row in search["results"]],
@@ -99,7 +100,19 @@ class MCPIntegrationTest(unittest.TestCase):
                     stats = tool("sales_signals", {"topic": "pricing"}, 6)
                     self.assertEqual([(row["domain"], row["matched_calls"], row["total_calls"])
                                       for row in stats["coverage"]], [("b2b", 1, 3), ("b2c", 2, 3)])
-                    result = send("tools/call", {"name": "fetch", "arguments": {"id": "missing"}}, 7)
+                    wiki = tool("wiki_search", {"query": '"consumer buyer"'}, 7)
+                    self.assertEqual([row["path"] for row in wiki["results"]], ["pricing.md"])
+                    page = tool("wiki_fetch", {"path": "pricing.md", "line_count": 2}, 8)
+                    self.assertEqual(page["title"], "Pricing and affordability")
+                    self.assertEqual(page["lines"][1], {"line": 2, "text": ""})
+                    self.assertEqual(page["next_line"], 3)
+                    more = tool("wiki_fetch", {"path": "pricing.md", "start_line": 3}, 9)
+                    markdown = "\n".join(line["text"] for line in more["lines"])
+                    self.assertIn("transcript:demo-b2c-001#L1-L4", markdown)
+                    self.assertIn("(sales/procurement.md)", markdown)
+                    evidence = tool("fetch", {"id": "demo-b2c-001", "start_line": 2, "line_count": 1}, 10)
+                    self.assertIn("too expensive", evidence["lines"][0]["text"])
+                    result = send("tools/call", {"name": "fetch", "arguments": {"id": "missing"}}, 11)
                     self.assertTrue(result["isError"])
 
                     process.stdin.close()

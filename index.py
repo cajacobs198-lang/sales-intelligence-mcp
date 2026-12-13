@@ -15,8 +15,10 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 DEMO = ROOT / "demo" / "calls.jsonl"
+DEMO_WIKI = ROOT / "demo" / "wiki"
 APPLICATION_ID = 0x53414C45
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+SUPPORTED_SCHEMA_VERSIONS = (1, SCHEMA_VERSION)
 DOMAINS = ("b2b", "b2c")
 REVISION = "183bd79178a3555351d25400225001a9b27ecc2f"
 SOURCE = "https://huggingface.co/datasets/EndgameLabs/SalesTranscriptQA"
@@ -40,11 +42,24 @@ CREATE UNIQUE INDEX call_lines ON lines(call_id, line);
 CREATE VIRTUAL TABLE line_search USING fts5(
     text, content='lines', content_rowid='id', tokenize='porter unicode61'
 );
+CREATE TABLE wiki_pages (
+    path TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, markdown TEXT NOT NULL,
+    sha256 TEXT NOT NULL
+);
+CREATE TABLE wiki_lines (
+    id INTEGER PRIMARY KEY, path TEXT NOT NULL REFERENCES wiki_pages(path),
+    line INTEGER NOT NULL, text TEXT NOT NULL
+);
+CREATE UNIQUE INDEX wiki_page_lines ON wiki_lines(path, line);
+CREATE VIRTUAL TABLE wiki_search USING fts5(
+    text, content='wiki_lines', content_rowid='id', tokenize='porter unicode61'
+);
 """
 HEADER_KEYS = {"call_id", "domain", "created_at", "account_name", "opportunity_name"}
 MAX_LINE_LENGTH = 4000
 MAX_TRANSCRIPT_LENGTH = 500_000
 MAX_ARCHIVE_SIZE = 20_000_000
+MAX_WIKI_BYTES = 256_000
 
 
 def read_archive(domain, archive_dir):
@@ -162,7 +177,45 @@ def import_archives(db, archive_dir):
     }
 
 
-def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False):
+def import_wiki(db, directory):
+    """Index UTF-8 Markdown by relative path while keeping each original page."""
+    if not directory.is_dir():
+        raise ValueError(f"Wiki directory does not exist: {directory}")
+    count = 0
+    for path in sorted(directory.rglob("*")):
+        relative = path.relative_to(directory)
+        if (any(part.startswith(".") for part in relative.parts)
+                or path.suffix.lower() != ".md" or path.is_symlink() or not path.is_file()):
+            continue
+        key = relative.as_posix()
+        if len(key) > 500:
+            raise ValueError(f"Wiki page path exceeds 500 characters: {key}")
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_WIKI_BYTES + 1)
+        if len(raw) > MAX_WIKI_BYTES:
+            raise ValueError(f"{key}: Markdown page exceeds {MAX_WIKI_BYTES:,} bytes")
+        try:
+            markdown = raw.decode("utf-8-sig")
+        except UnicodeError as error:
+            raise ValueError(f"{key}: expected UTF-8 Markdown") from error
+        lines = markdown.splitlines()
+        if not markdown.strip() or "\x00" in markdown:
+            raise ValueError(f"{key}: expected nonempty Markdown without NUL characters")
+        title = next((line[2:].strip() for line in lines if line.startswith("# ") and line[2:].strip()),
+                     path.stem)
+        if any(len(line) > MAX_LINE_LENGTH for line in lines):
+            raise ValueError(f"{key}: Markdown lines must be at most {MAX_LINE_LENGTH:,} characters")
+        db.execute("INSERT INTO wiki_pages VALUES (?, ?, ?, ?)",
+                   (key, title, markdown, hashlib.sha256(raw).hexdigest()))
+        db.executemany(
+            "INSERT INTO wiki_lines(path, line, text) VALUES (?, ?, ?)",
+            ((key, number, line) for number, line in enumerate(lines, 1) if line.strip()),
+        )
+        count += 1
+    return count
+
+
+def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False, wiki_dir=None):
     target = target.absolute()
     if target.resolve() in {DEMO.resolve(), jsonl.resolve() if jsonl else None}:
         raise ValueError("The output database must differ from the input dataset")
@@ -189,13 +242,18 @@ def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False):
             calls = db.execute("SELECT count(*) FROM calls").fetchone()[0]
             if not calls:
                 raise ValueError("The corpus must contain at least one call")
+            wiki_source = wiki_dir if wiki_dir is not None else DEMO_WIKI if demo else None
+            pages = import_wiki(db, wiki_source) if wiki_source is not None else 0
             db.execute("INSERT INTO provenance VALUES (1, ?)", (json.dumps(provenance),))
             db.execute("INSERT INTO line_search(line_search) VALUES ('rebuild')")
             db.execute("INSERT INTO line_search(line_search) VALUES ('optimize')")
             db.execute("INSERT INTO line_search(line_search, rank) VALUES ('integrity-check', 1)")
+            db.execute("INSERT INTO wiki_search(wiki_search) VALUES ('rebuild')")
+            db.execute("INSERT INTO wiki_search(wiki_search) VALUES ('optimize')")
+            db.execute("INSERT INTO wiki_search(wiki_search, rank) VALUES ('integrity-check', 1)")
             lines = db.execute("SELECT count(*) FROM lines").fetchone()[0]
         staging.replace(target)
-    print(f"Indexed {calls:,} transcripts and {lines:,} lines in {target}")
+    print(f"Indexed {calls:,} transcripts with {lines:,} transcript lines and {pages:,} wiki pages in {target}")
 
 
 def main():
@@ -206,13 +264,14 @@ def main():
     source.add_argument("--jsonl", type=Path, help="Import a JSON Lines transcript file")
     source.add_argument("--sales-transcript-qa", action="store_true", help="Download the pinned archive")
     source.add_argument("--archive-dir", type=Path, help="Read the two pinned archive ZIP files locally")
+    parser.add_argument("--wiki-dir", type=Path, help="Index UTF-8 Markdown pages alongside the transcripts")
     parser.add_argument("--synthetic", action="store_true", help="Mark imported JSONL as synthetic")
     args = parser.parse_args()
     if args.synthetic and not args.jsonl:
         parser.error("--synthetic is only valid with --jsonl")
     try:
         build(args.db, jsonl=args.jsonl, demo=args.demo, archive_dir=args.archive_dir,
-              synthetic=args.synthetic)
+              synthetic=args.synthetic, wiki_dir=args.wiki_dir)
     except (OSError, ValueError, sqlite3.Error) as error:
         parser.exit(1, f"Index build failed: {error}\n")
 

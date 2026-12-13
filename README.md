@@ -1,6 +1,6 @@
 # Sales Intelligence MCP
 
-Search sales conversations from a Codex chat. The server uses SQLite FTS5 and BM25 to return one ranked match per call, then opens the underlying transcript with stable line numbers. Topic reports count distinct calls by segment and include supporting excerpts.
+Search sales conversations from a Codex chat. The server uses SQLite FTS5 and BM25 to return one ranked match per call, then opens the underlying transcript with stable line numbers. Topic reports count distinct calls by segment and include supporting excerpts. A searchable Markdown wiki stores prior analysis alongside the source evidence.
 
 ## Start with the original demo
 
@@ -26,6 +26,8 @@ The expected first match is `demo-b2b-001`, line 1. For a second demo, compare p
 | `search` | Ranked evidence with call IDs, line numbers, and original source filenames |
 | `fetch` | Paginated transcript lines by call ID |
 | `sales_signals` | Distinct-call keyword counts, denominators, and ranked examples |
+| `wiki_search` | Ranked Markdown excerpts by wiki-relative page path |
+| `wiki_fetch` | Numbered Markdown lines, including source links and cross-references |
 
 Search matches stemmed terms on the same transcript line. Quotes keep terms in phrase order. Topic rates measure keyword mentions. A mention can come from either speaker, and the context is needed to establish buyer intent, an objection, a commitment, or an outcome.
 
@@ -54,13 +56,27 @@ The importer validates source records, verifies the two archive checksums, build
 
 On one local full-archive run with eight results, the MCP endpoint returned a pricing phrase in 25 ms and the broad term `the` in 360 ms. These are single-run measurements, including MCP handling. The SQL budget limits work when a query is unusually broad.
 
+## Store a wiki alongside transcripts
+
+The same database can hold durable Markdown summaries, account notes, and topic pages. Search the wiki for prior synthesis, then open the cited transcript lines when you need to verify a claim. The demo includes two linked wiki pages. Add a transcript citation with `[label](transcript:CALL_ID#L2-L5)` and use relative Markdown links to cross-reference pages.
+
+```sh
+.venv/bin/python index.py --jsonl calls.jsonl --wiki-dir ./wiki --db my-sales.sqlite3
+```
+
+Add `--wiki-dir` to any transcript import mode. `--demo` automatically imports the bundled pages unless you supply a different directory. The importer stores each Markdown page, its wiki-relative path and source hash, and a separate full-text index over its lines. Wiki search matches stemmed terms on the same line. It leaves transcript search and mention counts independent of what the wiki says.
+
+> Use `wiki_search` to find “consumer buyer”. Open the matching page with `wiki_fetch`, then verify its affordability claim against the cited transcript using `fetch`.
+
+Keep the Markdown files in Git so page edits can be reviewed. A person or an agent can write and revise them outside the server. Rebuild SQLite after edits or deletions to refresh the snapshot. This server does not generate or update summaries automatically. An older versioned transcript-only database can still answer transcript queries. Rebuild it with the new importer to enable wiki tools.
+
 ## Test and transports
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs the tests on Linux and macOS using the original demo. The integration test builds SQLite, starts the MCP server as a subprocess, initializes the protocol, discovers the tools, verifies search and transcript evidence, checks topic counts, and closes the server. The tests also verify that a failed import preserves the previous database and an unrelated database is rejected.
+GitHub Actions runs the tests on Linux and macOS using the original demo. The integration test builds SQLite, starts the MCP server as a subprocess, initializes the protocol, discovers the tools, verifies search and transcript evidence, checks topic counts, follows a wiki citation to transcript evidence, and closes the server. The tests also verify that a failed import preserves the previous database and an unrelated database is rejected.
 
 Stdio is the desktop path. On POSIX, the server uses event-loop pipes because the SDK's thread-backed stdio stalled in the development desktop sandbox. MCP session handling and tool dispatch use public SDK interfaces. Optional Streamable HTTP runs on loopback for local testing.
 
