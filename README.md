@@ -70,6 +70,18 @@ Add `--wiki-dir` to any transcript import mode. `--demo` automatically imports t
 
 Keep the Markdown files in Git so page edits can be reviewed. A person or an agent can write and revise them outside the server. Rebuild SQLite after edits or deletions to refresh the snapshot. This server does not generate or update summaries automatically. An older versioned transcript-only database can still answer transcript queries. Rebuild it with the new importer to enable wiki tools.
 
+## Check retrieval and citations offline
+
+Run `.venv/bin/python evaluate.py` after installing the requirements. The [evaluation script](evaluate.py) builds a temporary index and calls the same search tool a client uses. It leaves any existing index untouched.
+
+| Check on six fictional calls | Result |
+| --- | ---: |
+| Expected call and line ranked first | 9 of 9 |
+| Negative queries returning any result | 0 of 4 |
+| Returned excerpts matching the cited source line | 9 of 9 |
+
+The negative cases check a domain exclusion, reversed phrase, words on different lines and an absent term. These hand-labeled examples catch regressions in exact retrieval and citations. They do not estimate accuracy on new sales conversations. The [stdio integration test](tests/test_mcp.py) separately exercises the client transport.
+
 ## Test and transports
 
 ```sh
