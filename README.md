@@ -2,6 +2,8 @@
 
 Search sales conversations from a Codex chat. The server uses SQLite FTS5 and BM25 to return one ranked match per call, then opens the underlying transcript with stable line numbers. Topic reports count distinct calls by segment and include supporting excerpts. A searchable Markdown wiki stores prior analysis alongside the source evidence.
 
+![Fictional demo. Search for our pricing, open demo-b2b-001 and see the buyer ask for offline scanners.](docs/demo.gif)
+
 ## Try the packaged demo
 
 With an activated Python 3.11+ environment, run these commands from the checkout in a fresh directory without an existing `sales.sqlite3`.

@@ -223,6 +223,11 @@ def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False, 
         with target.open("rb") as existing:
             if existing.read(16) != b"SQLite format 3\x00":
                 raise ValueError("The output path already contains a file other than SQLite")
+        with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as current:
+            app_id = current.execute("PRAGMA application_id").fetchone()[0]
+            version = current.execute("PRAGMA user_version").fetchone()[0]
+            if app_id != APPLICATION_ID or version not in SUPPORTED_SCHEMA_VERSIONS:
+                raise ValueError("Refusing to replace an unrelated or unsupported SQLite database")
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         staging = Path(temp) / "index.sqlite3"

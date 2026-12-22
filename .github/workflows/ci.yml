@@ -1,6 +1,7 @@
 name: MCP integration
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -34,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install . ruff mypy coverage
+      - run: python -m pip install . ruff mypy coverage build
       - run: ruff check .
       - run: mypy --check-untyped-defs index.py server.py evaluate.py benchmark.py
       - run: |
@@ -49,3 +50,12 @@ jobs:
       - run: |
           docker build -t sales-demo .
           printf '' | timeout 30 docker run --rm -i --network none sales-demo
+      - run: |
+          python -m build --wheel
+          docker save sales-demo | gzip > dist/sales-demo-linux-amd64.tar.gz
+          cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sales-intelligence-distribution
+          path: dist/
+          retention-days: 7

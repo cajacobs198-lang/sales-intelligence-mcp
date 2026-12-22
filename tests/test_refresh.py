@@ -30,3 +30,13 @@ class RegressionTests(unittest.TestCase):
                 with closing(sqlite3.connect(path)) as fresh:
                     self.assertEqual(fresh.execute(sql).fetchone(), (1,))
                 self.assertEqual(reader.execute(sql).fetchone(), (6,))
+
+    def test_refuse_to_replace_unrelated_sqlite(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "other.db"
+            with closing(sqlite3.connect(path)) as db:
+                db.execute("CREATE TABLE unrelated (id INTEGER)")
+            before = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, "unrelated"):
+                build(path, demo=True)
+            self.assertEqual(path.read_bytes(), before)
