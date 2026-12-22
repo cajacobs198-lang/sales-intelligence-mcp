@@ -2,6 +2,20 @@
 
 Search sales conversations from a Codex chat. The server uses SQLite FTS5 and BM25 to return one ranked match per call, then opens the underlying transcript with stable line numbers. Topic reports count distinct calls by segment and include supporting excerpts. A searchable Markdown wiki stores prior analysis alongside the source evidence.
 
+## Try the packaged demo
+
+With an activated Python 3.11+ environment, run these commands from the checkout in a fresh directory without an existing `sales.sqlite3`.
+
+```sh
+python -m pip install .
+sales-index --demo
+codex mcp add sales-intelligence -- "$(command -v sales-mcp)" --db "$PWD/sales.sqlite3"
+```
+
+For an isolated container, build with `docker build -t sales-demo .` and connect your stdio client to `docker run --rm -i --network none sales-demo`. The image contains the six fictional calls. Keep custom transcripts outside the build context.
+
+[Architecture and tradeoffs](docs/architecture.md) · [Benchmark methodology and results](docs/evaluation.md) · [Changelog](CHANGELOG.md)
+
 ## Start with the original demo
 
 Use Python 3.11+ with SQLite 3.35+ and FTS5. The stdio integration workflow targets Linux and macOS.

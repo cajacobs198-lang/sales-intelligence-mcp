@@ -1,0 +1,11 @@
+*
+!README.md
+!LICENSE
+!pyproject.toml
+!requirements.txt
+!index.py
+!server.py
+!evaluate.py
+!benchmark.py
+!demo/
+!demo/**

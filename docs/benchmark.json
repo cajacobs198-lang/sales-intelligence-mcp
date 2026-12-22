@@ -1,0 +1,22 @@
+{
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "system": "Linux",
+  "machine": "x86_64",
+  "calls": 2400,
+  "positives": 144,
+  "negatives": 24,
+  "verified_citations": 3000,
+  "sweeps": 5,
+  "searches": 840,
+  "database_bytes": 806912,
+  "build_seconds": 0.046,
+  "precision_at_5": 0.8333,
+  "recall_at_5": 0.6944,
+  "mrr_at_5": 0.8333,
+  "latency_ms": {
+    "p50": 0.742,
+    "p95": 2.287,
+    "p99": 4.024
+  }
+}

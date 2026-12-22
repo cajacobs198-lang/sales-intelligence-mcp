@@ -258,7 +258,7 @@ def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False, 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=ROOT / "sales.sqlite3")
+    parser.add_argument("--db", type=Path, default=(Path.cwd() if __package__ else ROOT) / "sales.sqlite3")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--demo", action="store_true", help="Build the original sample dataset")
     source.add_argument("--jsonl", type=Path, help="Import a JSON Lines transcript file")
