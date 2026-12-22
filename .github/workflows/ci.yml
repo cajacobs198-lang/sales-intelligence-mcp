@@ -1,6 +1,7 @@
 name: MCP integration
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -26,3 +27,35 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python evaluate.py
+      - run: python benchmark.py
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . ruff mypy coverage build
+      - run: ruff check .
+      - run: mypy --check-untyped-defs index.py server.py evaluate.py benchmark.py
+      - run: |
+          coverage run --source=. --omit="tests/*,build/*" -m unittest discover -s tests
+          coverage run -a evaluate.py
+          coverage run -a benchmark.py
+          coverage report -m
+      - run: |
+          cd "$RUNNER_TEMP"
+          sales-index --demo
+          printf '' | timeout 20 sales-mcp
+      - run: |
+          docker build -t sales-demo .
+          printf '' | timeout 30 docker run --rm -i --network none sales-demo
+      - run: |
+          python -m build --wheel
+          docker save sales-demo | gzip > dist/sales-demo-linux-amd64.tar.gz
+          cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sales-intelligence-distribution
+          path: dist/
+          retention-days: 7

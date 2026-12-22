@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sales-intelligence-mcp"
+version = "0.1.0"
+description = "Search sales transcripts with verifiable call and line citations"
+requires-python = ">=3.11"
+license = "MIT"
+readme = "README.md"
+dynamic = ["dependencies"]
+
+[project.scripts]
+sales-index = "sales_intelligence.index:main"
+sales-mcp = "sales_intelligence.server:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["sales_intelligence"]
+package-dir = {sales_intelligence = "."}
+
+[tool.setuptools.package-data]
+sales_intelligence = ["demo/*.jsonl", "demo/wiki/*.md", "demo/wiki/sales/*.md"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.ruff]
+target-version = "py311"
+exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

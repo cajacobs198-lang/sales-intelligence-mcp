@@ -18,7 +18,12 @@ from mcp.shared.message import SessionMessage
 from mcp.types import JSONRPCMessage, ToolAnnotations
 from pydantic import Field, ValidationError
 
-from index import APPLICATION_ID, ROOT, SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSIONS
+from typing import TYPE_CHECKING
+
+if not TYPE_CHECKING and __package__:
+    from .index import APPLICATION_ID, ROOT, SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSIONS
+else:
+    from index import APPLICATION_ID, ROOT, SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSIONS
 
 Domain = Literal["all", "b2b", "b2c"]
 Topic = Literal["pricing", "objections", "competitors", "decision_process", "next_steps"]
@@ -290,9 +295,9 @@ async def run_posix_stdio(mcp):
         writer.close()
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=ROOT / "sales.sqlite3")
+    parser.add_argument("--db", type=Path, default=(Path.cwd() if __package__ else ROOT) / "sales.sqlite3")
     parser.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
@@ -306,3 +311,7 @@ if __name__ == "__main__":
         asyncio.run(run_posix_stdio(app))
     else:
         app.run(transport=args.transport)
+
+
+if __name__ == "__main__":
+    main()

@@ -4,8 +4,14 @@ import json
 import tempfile
 from pathlib import Path
 
-from index import build
-from server import create_server
+from typing import TYPE_CHECKING
+
+if not TYPE_CHECKING and __package__:
+    from .index import build
+    from .server import create_server
+else:
+    from index import build
+    from server import create_server
 
 ROOT = Path(__file__).resolve().parent
 # Hand-labeled first results. None means the query should have no matches.

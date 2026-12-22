@@ -223,6 +223,11 @@ def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False, 
         with target.open("rb") as existing:
             if existing.read(16) != b"SQLite format 3\x00":
                 raise ValueError("The output path already contains a file other than SQLite")
+        with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as current:
+            app_id = current.execute("PRAGMA application_id").fetchone()[0]
+            version = current.execute("PRAGMA user_version").fetchone()[0]
+            if app_id != APPLICATION_ID or version not in SUPPORTED_SCHEMA_VERSIONS:
+                raise ValueError("Refusing to replace an unrelated or unsupported SQLite database")
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         staging = Path(temp) / "index.sqlite3"
@@ -258,7 +263,7 @@ def build(target, *, jsonl=None, demo=False, archive_dir=None, synthetic=False, 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=ROOT / "sales.sqlite3")
+    parser.add_argument("--db", type=Path, default=(Path.cwd() if __package__ else ROOT) / "sales.sqlite3")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--demo", action="store_true", help="Build the original sample dataset")
     source.add_argument("--jsonl", type=Path, help="Import a JSON Lines transcript file")
