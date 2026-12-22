@@ -2,6 +2,8 @@
 
 Search sales conversations from a Codex chat. The server uses SQLite FTS5 and BM25 to return one ranked match per call, then opens the underlying transcript with stable line numbers. Topic reports count distinct calls by segment and include supporting excerpts. A searchable Markdown wiki stores prior analysis alongside the source evidence.
 
+[BM25 vs. embeddings vs. hybrid search](experiments/README.md) · Compare 212 test queries, inspect individual citations and reproduce the CPU benchmark.
+
 ![Fictional demo. Search for our pricing, open demo-b2b-001 and see the buyer ask for offline scanners.](docs/demo.gif)
 
 ## Try the packaged demo

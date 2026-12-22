@@ -1,0 +1,257 @@
+{
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "load_s": 0.3166,
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "system": "Linux",
+  "sqlite": "3.55.0",
+  "numpy": "2.5.5",
+  "onnxruntime": "1.32.0",
+  "repeats": 3,
+  "scale": {
+    "metrics": {
+      "positive": {
+        "n": 144,
+        "bm25": {
+          "hit1": 0.8333,
+          "precision5": 0.8333,
+          "recall5": 0.6944,
+          "mrr5": 0.8333
+        },
+        "dense": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "hybrid": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "bm25_or": {
+          "hit1": 0.8333,
+          "precision5": 0.8333,
+          "recall5": 0.6944,
+          "mrr5": 0.8333
+        }
+      },
+      "phrase": {
+        "n": 120,
+        "bm25": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "dense": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "hybrid": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "bm25_or": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        }
+      },
+      "synonym": {
+        "n": 24,
+        "bm25": {
+          "hit1": 0,
+          "precision5": 0.0,
+          "recall5": 0.0,
+          "mrr5": 0
+        },
+        "dense": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "hybrid": {
+          "hit1": 1,
+          "precision5": 1.0,
+          "recall5": 0.8333,
+          "mrr5": 1.0
+        },
+        "bm25_or": {
+          "hit1": 0,
+          "precision5": 0.0,
+          "recall5": 0.0,
+          "mrr5": 0
+        }
+      },
+      "wrong_segment": {
+        "n": 24,
+        "bm25": {
+          "nonempty": 0
+        },
+        "dense": {
+          "nonempty": 24
+        },
+        "hybrid": {
+          "nonempty": 24
+        },
+        "bm25_or": {
+          "nonempty": 24
+        }
+      }
+    },
+    "lines": 4800,
+    "unique_lines": 340,
+    "index_s": 0.0393,
+    "dense_build_s": 1.9225,
+    "sqlite_bytes": 806912,
+    "vector_bytes": 7372800,
+    "latency_ms": {
+      "bm25": {
+        "p50": 1.361,
+        "p95": 2.816,
+        "p99": 4.367
+      },
+      "dense": {
+        "p50": 6.062,
+        "p95": 14.984,
+        "p99": 16.041
+      },
+      "hybrid": {
+        "p50": 7.492,
+        "p95": 16.461,
+        "p99": 17.68
+      }
+    }
+  },
+  "intent": {
+    "metrics": {
+      "positive": {
+        "n": 40,
+        "bm25": {
+          "hit1": 0.475,
+          "precision5": 0.1,
+          "recall5": 0.25,
+          "mrr5": 0.4875
+        },
+        "dense": {
+          "hit1": 0.7,
+          "precision5": 0.37,
+          "recall5": 0.925,
+          "mrr5": 0.8458
+        },
+        "hybrid": {
+          "hit1": 0.85,
+          "precision5": 0.37,
+          "recall5": 0.925,
+          "mrr5": 0.9208
+        },
+        "bm25_or": {
+          "hit1": 0.675,
+          "precision5": 0.175,
+          "recall5": 0.4375,
+          "mrr5": 0.7342
+        }
+      },
+      "absent": {
+        "n": 4,
+        "bm25": {
+          "nonempty": 0
+        },
+        "dense": {
+          "nonempty": 4
+        },
+        "hybrid": {
+          "nonempty": 4
+        },
+        "bm25_or": {
+          "nonempty": 3
+        }
+      },
+      "keyword": {
+        "n": 20,
+        "bm25": {
+          "hit1": 0.95,
+          "precision5": 0.2,
+          "recall5": 0.5,
+          "mrr5": 0.975
+        },
+        "dense": {
+          "hit1": 0.65,
+          "precision5": 0.37,
+          "recall5": 0.925,
+          "mrr5": 0.825
+        },
+        "hybrid": {
+          "hit1": 0.95,
+          "precision5": 0.37,
+          "recall5": 0.925,
+          "mrr5": 0.975
+        },
+        "bm25_or": {
+          "hit1": 0.95,
+          "precision5": 0.2,
+          "recall5": 0.5,
+          "mrr5": 0.975
+        }
+      },
+      "question": {
+        "n": 20,
+        "bm25": {
+          "hit1": 0,
+          "precision5": 0.0,
+          "recall5": 0.0,
+          "mrr5": 0
+        },
+        "dense": {
+          "hit1": 0.75,
+          "precision5": 0.37,
+          "recall5": 0.925,
+          "mrr5": 0.8667
+        },
+        "hybrid": {
+          "hit1": 0.75,
+          "precision5": 0.37,
+          "recall5": 0.925,
+          "mrr5": 0.8667
+        },
+        "bm25_or": {
+          "hit1": 0.4,
+          "precision5": 0.15,
+          "recall5": 0.375,
+          "mrr5": 0.4933
+        }
+      }
+    },
+    "lines": 120,
+    "unique_lines": 61,
+    "index_s": 0.0041,
+    "dense_build_s": 0.5783,
+    "sqlite_bytes": 98304,
+    "vector_bytes": 184320,
+    "latency_ms": {
+      "bm25": {
+        "p50": 1.222,
+        "p95": 2.119,
+        "p99": 3.129
+      },
+      "dense": {
+        "p50": 7.778,
+        "p95": 15.273,
+        "p99": 17.498
+      },
+      "hybrid": {
+        "p50": 8.979,
+        "p95": 16.969,
+        "p99": 18.782
+      }
+    }
+  }
+}
