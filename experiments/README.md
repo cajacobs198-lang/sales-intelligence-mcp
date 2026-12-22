@@ -6,6 +6,8 @@ This is an offline comparison using fictional calls. The shipped server still us
 
 ## Buyer intent
 
+[Browse all 40 queries and compare the first retrieved statements side by side](results/examples.md)
+
 Each of [20 scenarios](intents.tsv) has two supporting statements and a topically similar counterexample. Both a short keyword request and a natural question target the same supporting lines. All 60 calls compete on every query. A hit needs the correct call **and** line.
 
 | Method | Keywords | Questions | First correct | Recall@5 | Precision@5 | MRR@5 |

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .examples import render
 from .compare import HERE, MODES, dense_search, fuse, generate, quality, summarize
 
 
@@ -34,6 +35,12 @@ class Comparison(unittest.TestCase):
                 "test", Fake(), rows, np.array([[0.0, 1.0], [1.0, 0.0], [0.8, 0.6]])
             ),
             [("a", 2), ("b", 1)],
+        )
+
+    def test_examples_match_rankings(self):
+        results = HERE / "results"
+        self.assertEqual(
+            render(results), (results / "examples.md").read_text(encoding="utf-8")
         )
 
     def test_rebuild_published_metrics_from_rankings(self):
