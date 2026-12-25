@@ -1,10 +1,23 @@
 # Sales Intelligence MCP
 
-Search sales conversations from a Codex chat. The server uses SQLite FTS5 and BM25 to return one ranked match per call, then opens the underlying transcript with stable line numbers. Topic reports count distinct calls by segment and include supporting excerpts. A searchable Markdown wiki stores prior analysis alongside the source evidence.
+**Did the buyer object to the price?** Two calls in the [fictional demo](demo/calls.jsonl) mention “our pricing.” The next line changes what the rep should do.
 
-[BM25 vs. embeddings vs. hybrid search](experiments/README.md) · Compare 212 test queries, inspect individual citations and reproduce the CPU benchmark.
+| Account | Buyer’s words | Follow-up |
+| --- | --- | --- |
+| Harbor Loom · `demo-b2b-001`, line 2 | “That fits our budget if the scanners work offline.” | Test the scanners offline with the warehouse supervisor. |
+| Demo household A · `demo-b2c-001`, line 2 | “The annual option is too expensive for me.” | Offer the smaller monthly plan. |
 
-![Fictional demo. Search for our pricing, open demo-b2b-001 and see the buyer ask for offline scanners.](docs/demo.gif)
+The server returns one ranked match per call. A rep can open the surrounding transcript with stable line numbers, compare mention rates across segments and check a saved account brief against the source.
+
+## Why I built it
+
+My first sales-call search tool ran in Slack and saw little use. The team already worked in Claude, so I moved search there through MCP. [The rollout](https://github.com/cajacobs198-lang/cajacobs198-lang/blob/main/cases/calls-wiki.md) covered roughly 1,000 calls and an audience of about 25 reps and executives. This public rebuild runs locally on six fictional calls and includes setup instructions for Codex.
+
+![Search for our pricing and open the buyer’s reply in the original call.](docs/demo.gif)
+
+## How well does it find the right line?
+
+In an [offline comparison of BM25, embeddings and hybrid search](experiments/README.md), hybrid search put supporting evidence first for 34 of 40 buyer queries. The shipped SQLite FTS5 search did so for 19. The hybrid method also returned candidates for all 28 queries with no supporting answer. The experiment includes the test cases, individual citations and a reproducible CPU benchmark.
 
 ## Try the packaged demo
 
